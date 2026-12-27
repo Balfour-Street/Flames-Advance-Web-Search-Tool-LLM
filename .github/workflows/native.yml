@@ -1,0 +1,48 @@
+name: Native builds
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Compile and run unit tests
+        run: |
+          uname -sm
+          rustup update stable --no-self-update
+          export RUSTUP_TOOLCHAIN=stable
+          rustc -V
+          ./build.sh
+      - name: Install the platform wheel and exercise local tools
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install setuptools wheel
+          python python/build_wheel.py
+          python -m pip install --no-index python/dist/*.whl
+          python tests/native_smoke.py
+          if [ "$(uname)" = Darwin ]; then otool -L flames; else ldd flames; fi
+      - uses: actions/upload-artifact@v6
+        with:
+          name: native-${{ matrix.os }}
+          retention-days: 3
+          if-no-files-found: error
+          path: python/dist/*.whl
+      - name: Test live publisher access and citation retrieval
+        run: .venv/bin/python tests/sdk_live.py
+      - name: Verify the Unix Bonsai launcher and Python dependencies
+        run: |
+          .venv/bin/python -m pip install -r Bonsai/requirements.txt
+          ./Bonsai/Run_Bonsai.sh --help

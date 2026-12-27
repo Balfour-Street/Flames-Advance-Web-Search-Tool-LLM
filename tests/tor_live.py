@@ -1,7 +1,7 @@
 """Optional Tor network integration test. Only contacts Tor and public Python pages."""
-import subprocess, tempfile, json, time, socket
+import subprocess, tempfile, json, time, socket, os
 from pathlib import Path
-exe=Path(__file__).resolve().parents[1]/'flames.exe'
+exe=Path(__file__).resolve().parents[1]/("flames.exe" if os.name=="nt" else "flames")
 with socket.socket() as sock:
     sock.bind(('127.0.0.1',0))
     port=str(sock.getsockname()[1])

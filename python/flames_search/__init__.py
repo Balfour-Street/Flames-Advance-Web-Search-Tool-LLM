@@ -20,11 +20,12 @@ def executable() -> Path:
     package = Path(__file__).resolve().parent
     if configured:
         return Path(configured).expanduser().resolve()
-    bundled = package / "flames.exe"
+    name = "flames.exe" if os.name=="nt" else "flames"
+    bundled = package / name
     if bundled.is_file():
         return bundled
     if (package.parent.parent / "Cargo.toml").is_file():
-        return package.parent.parent / "flames.exe"
+        return package.parent.parent / name
     return bundled
 
 
@@ -35,7 +36,7 @@ class Flames:
                  tor=False, country=None):
         self.exe = Path(exe).expanduser().resolve() if exe else executable()
         if not self.exe.is_file():
-            raise FileNotFoundError("Install the Windows wheel or set FLAMES_EXE to flames.exe")
+            raise FileNotFoundError("Install the matching native wheel or set FLAMES_EXE to the engine")
         if not 1 <= port <= 65535 or timeout <= 0:
             raise ValueError("Invalid port or timeout")
         if country is not None and (tor or not re.fullmatch("[A-Za-z]{2}", country)):
@@ -92,5 +93,5 @@ def mcp():
     """Console entry point with stdio reserved for the MCP transport."""
     engine = executable()
     if not engine.is_file():
-        sys.exit("Set FLAMES_EXE or install the Flames Windows wheel")
+        sys.exit("Set FLAMES_EXE or install the matching native wheel")
     return subprocess.call([str(engine), "mcp", *sys.argv[1:]], shell=False)

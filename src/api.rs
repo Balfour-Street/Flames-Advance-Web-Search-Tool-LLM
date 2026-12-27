@@ -321,13 +321,22 @@ impl Drop for ConsoleService {
         self.0.abort()
     }
 }
+fn default_home() -> Option<PathBuf> {
+    #[cfg(windows)]
+    let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
+    #[cfg(target_os = "macos")]
+    let base = std::env::home_dir().map(|p| p.join("Library/Application Support"));
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let base = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .or_else(|| std::env::home_dir().map(|p| p.join(".local/share")));
+    base.map(|p| p.join("Flames"))
+}
 // Share one Tor process for successive console searches. Respect any
 // existing service's owner permissions instead of opening another listener.
 pub async fn tor_service() -> Result<Option<ConsoleService>> {
-    let dir = PathBuf::from(
-        std::env::var_os("LOCALAPPDATA").context("Local application data directory unavailable")?,
-    )
-    .join("Flames");
+    let dir = default_home().context("Local application data directory unavailable")?;
     ensure!(
         !dir.exists() || dir.join("token").exists() || fs::read_dir(&dir)?.next().is_none(),
         "Expected a dedicated Flames data folder"
@@ -360,7 +369,7 @@ pub async fn launch() -> Result<()> {
     let args = Args::parse();
     let dir = args
         .home
-        .or_else(|| std::env::var_os("LOCALAPPDATA").map(|v| PathBuf::from(v).join("Flames")))
+        .or_else(default_home)
         .context("Set --home to a dedicated Flames directory")?;
     ensure!(
         !dir.exists() || dir.join("token").exists() || fs::read_dir(&dir)?.next().is_none(),

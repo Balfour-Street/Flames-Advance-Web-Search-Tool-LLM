@@ -1,4 +1,6 @@
 /target/
+/flames
+*.tar.gz
 *.exe
 *.pdb
 *.whl

@@ -1,6 +1,6 @@
 [package]
 name = "flames"
-version = "0.3.3"
+version = "0.4.0"
 authors = ["Balfour Street"]
 license-file = "LICENSE"
 description = "Local web research with dated evidence for LLM applications"

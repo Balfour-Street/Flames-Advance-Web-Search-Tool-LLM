@@ -1,5 +1,6 @@
 use anyhow::{Context, Result, bail, ensure};
 use reqwest::{Client, Proxy, redirect::Policy};
+#[cfg(windows)]
 use sha2::{Digest, Sha256};
 use std::{
     path::{Path, PathBuf},
@@ -13,6 +14,7 @@ use tokio::{
     time::{Instant, timeout},
 };
 
+#[cfg(windows)]
 const PIN: &str = "67a4e82af0ff88e04d0cda06d185ce9f140001f182d485295f6e0442925abf43";
 struct Running {
     process: Child,
@@ -26,6 +28,30 @@ pub struct Runtime {
     path: PathBuf,
     state: Mutex<State>,
 }
+#[cfg(unix)]
+fn binary() -> Result<PathBuf> {
+    use std::os::unix::fs::PermissionsExt;
+    let candidates = match std::env::var_os("FLAMES_TOR_BIN") {
+        Some(s) => vec![PathBuf::from(s)],
+        None => vec![
+            PathBuf::from("/usr/bin/tor"),
+            PathBuf::from("/opt/homebrew/bin/tor"),
+            PathBuf::from("/usr/local/bin/tor"),
+        ],
+    };
+    candidates
+        .into_iter()
+        .find(|p| {
+            p.is_absolute()
+                && p.metadata().is_ok_and(|m| {
+                    m.is_file()
+                        && m.permissions().mode() & 0o111 != 0
+                        && m.permissions().mode() & 0o002 == 0
+                })
+        })
+        .context("Install Tor from a trusted package or set FLAMES_TOR_BIN to its absolute path")
+}
+#[cfg(windows)]
 fn binary() -> Result<PathBuf> {
     Ok(std::env::current_exe()?
         .parent()
@@ -87,20 +113,24 @@ impl Runtime {
     }
     async fn launch(&self) -> Result<Running> {
         let exe = binary()?;
-        let data = tokio::fs::read(&exe)
-            .await
-            .context("Keep TorRuntime beside flames.exe")?;
-        ensure!(
-            format!("{:x}", Sha256::digest(data)) == PIN,
-            "Bundled Tor checksum mismatch"
-        );
+        #[cfg(windows)]
+        {
+            let data = tokio::fs::read(&exe)
+                .await
+                .context("Keep TorRuntime beside flames.exe")?;
+            ensure!(
+                format!("{:x}", Sha256::digest(data)) == PIN,
+                "Bundled Tor checksum mismatch"
+            );
+        }
         tokio::fs::create_dir_all(&self.path).await?;
         let home = tokio::fs::canonicalize(&self.path).await?;
+        #[cfg(windows)]
         let home = home
             .to_str()
             .context("Tor path encoding")?
             .trim_start_matches(r"\\?\");
-        let rc = Path::new(home).join("flames.torrc");
+        let rc = Path::new(&home).join("flames.torrc");
         tokio::fs::write(
             &rc,
             b"ClientOnly 1\nSafeSocks 1\nSocksPort auto\nLog notice stdout\n",

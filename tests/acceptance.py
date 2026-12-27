@@ -1,9 +1,9 @@
-"""Run with Python 3.10+ and a built flames.exe. Uses only real public pages."""
+"""Run with Python 3.10+ and a native Flames engine. Uses only real public pages."""
 from pathlib import Path
 import json, os, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
 from contextlib import contextmanager
 
-exe=Path(__file__).resolve().parents[1]/"flames.exe"
+exe=Path(__file__).resolve().parents[1]/("flames.exe" if os.name=="nt" else "flames")
 home=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path(tempfile.mkdtemp(prefix="flames-live-"))/"data"
 with socket.socket() as sock:
     sock.bind(("127.0.0.1",0))

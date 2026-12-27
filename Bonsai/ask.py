@@ -10,7 +10,13 @@ from mcp.client.stdio import stdio_client
 
 MODEL = os.getenv("FLAMES_MODEL", "bonsai-2:9b")
 HERE = Path(__file__).resolve().parent
-EXE = Path(os.getenv("FLAMES_EXE", HERE.parent/"flames.exe"))
+EXE = Path(os.getenv("FLAMES_EXE", HERE.parent/("flames.exe" if os.name=="nt" else "flames")))
+
+def data_root():
+    if os.name=="nt": return Path(os.environ["LOCALAPPDATA"])
+    if sys.platform=="darwin": return Path.home()/"Library"/"Application Support"
+    base=Path(os.getenv("XDG_DATA_HOME",""))
+    return base if base.is_absolute() else Path.home()/".local"/"share"
 TOOL = {"type":"function","function":{
     "name":"web_search", "description":"Search live public websites via Flames. Use a short topical query.",
     "parameters":{"type":"object","properties":{
@@ -272,6 +278,7 @@ Use the user's language. Cite each claim with the exact ref number in brackets, 
         self.say("Citation checks verify source identity, not whether each claim is true.")
 
 async def main():
+    if os.name=="posix": os.umask(0o077)
     print("Flames  /  Copyright © 2026 Balfour Street. Free for private, noncommercial personal use only. See LICENSE.")
     parser=argparse.ArgumentParser()
     parser.add_argument("question",nargs="*")
@@ -281,7 +288,7 @@ async def main():
     routes.add_argument("--tor",action="store_true",help="Use Tor for all research")
     routes.add_argument("--country",type=str.upper,help="Use an enrolled WireGuard region, e.g. GB")
     parser.add_argument("--rounds",type=int,default=3,help="Search budget per test question")
-    parser.add_argument("--data",type=Path,default=Path(os.environ["LOCALAPPDATA"])/"Flames-Bonsai")
+    parser.add_argument("--data",type=Path,default=data_root()/"Flames-Bonsai")
     parser.add_argument("--exe",type=Path,default=EXE)
     args=parser.parse_args()
     if not args.exe.is_file(): raise FileNotFoundError(args.exe)
@@ -293,7 +300,8 @@ async def main():
         port=str(s.getsockname()[1])
     flags=["--home",str(args.data/"index"),"--port",port,"mcp"]
     if args.tor: flags.append("--allow-tor")
-    server=StdioServerParameters(command=str(args.exe.resolve()),args=flags)
+    inherited={key:os.environ[key] for key in ("FLAMES_TOR_BIN","XDG_DATA_HOME") if key in os.environ}
+    server=StdioServerParameters(command=str(args.exe.resolve()),args=flags,env=inherited or None)
     async with httpx.AsyncClient(base_url="http://127.0.0.1:11434",trust_env=False,timeout=360) as http:
         model=await http.post("/api/show",json={"model":MODEL})
         if "tools" not in model.json().get("capabilities",[]): raise RuntimeError(f"Check ollama show {MODEL}")

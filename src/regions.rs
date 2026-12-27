@@ -96,25 +96,112 @@ impl Route {
             return t.client(b).await;
         }
         let Self::Vpn(_, g) = self else { return Ok(b) };
-        // Check Windows' own routing decision before connecting. Only validated IPv4
-        // literals from the local operator's configuration enter the command.
-        let script = format!(
-            r#"$ErrorActionPreference='Stop'
+        #[cfg(unix)]
+        check_route(g).await?;
+        #[cfg(windows)]
+        {
+            // Check Windows' own routing decision before connecting. Only validated IPv4
+            // literals from the local operator's configuration enter the command.
+            let script = format!(
+                r#"$ErrorActionPreference='Stop'
  $a=Get-NetAdapter -IncludeHidden | Where-Object {{$_.InterfaceDescription -match 'WireGuard' -and $_.Status -eq 'Up'}}
  $ip=Find-NetRoute -RemoteIPAddress {} | Where-Object {{$_.IPAddress -eq '{}'}}
  if (!$ip -or !($a.ifIndex -contains $ip.InterfaceIndex)) {{exit 2}}"#,
-            g.address.ip(),
-            g.local_ip
-        );
-        let mut cmd = tokio::process::Command::new("powershell.exe");
-        cmd.args(["-NoProfile", "-NonInteractive", "-Command", &script])
-            .kill_on_drop(true);
-        let out = tokio::time::timeout(std::time::Duration::from_secs(8), cmd.output()).await??;
-        ensure!(
-            out.status.success(),
-            "route_unavailable: WireGuard interface not active"
-        );
+                g.address.ip(),
+                g.local_ip
+            );
+            let mut cmd = tokio::process::Command::new("powershell.exe");
+            cmd.args(["-NoProfile", "-NonInteractive", "-Command", &script])
+                .kill_on_drop(true);
+            let out =
+                tokio::time::timeout(std::time::Duration::from_secs(8), cmd.output()).await??;
+            ensure!(
+                out.status.success(),
+                "route_unavailable: WireGuard interface not active"
+            );
+        }
         Ok(b.local_address(std::net::IpAddr::V4(g.local_ip))
             .proxy(reqwest::Proxy::https(format!("http://{}", g.address))?))
     }
+}
+
+#[cfg(unix)]
+async fn inspect(program: &str, args: &[&str]) -> Result<String> {
+    let mut cmd = tokio::process::Command::new(program);
+    cmd.args(args).env("LC_ALL", "C").kill_on_drop(true);
+    let out = tokio::time::timeout(std::time::Duration::from_secs(5), cmd.output()).await??;
+    ensure!(
+        out.status.success(),
+        "route_unavailable: could not validate WireGuard"
+    );
+    Ok(String::from_utf8(out.stdout)?)
+}
+
+#[cfg(all(unix, not(target_os = "macos")))]
+async fn check_route(g: &Gateway) -> Result<()> {
+    let ip = ["/usr/sbin/ip", "/usr/bin/ip", "/sbin/ip", "/bin/ip"]
+        .into_iter()
+        .find(|p| Path::new(p).is_file())
+        .ok_or_else(|| anyhow::anyhow!("route_unavailable: install iproute2"))?;
+    let local = g.local_ip.to_string();
+    let routes: Value = serde_json::from_str(
+        &inspect(
+            ip,
+            &[
+                "-j",
+                "route",
+                "get",
+                &g.address.ip().to_string(),
+                "from",
+                &local,
+            ],
+        )
+        .await?,
+    )?;
+    let dev = routes[0]["dev"]
+        .as_str()
+        .ok_or_else(|| anyhow::anyhow!("route_unavailable: no interface"))?;
+    let links: Value =
+        serde_json::from_str(&inspect(ip, &["-j", "-d", "address", "show", "dev", dev]).await?)?;
+    let link = &links[0];
+    ensure!(
+        link["linkinfo"]["info_kind"] == "wireguard"
+            && link["flags"]
+                .as_array()
+                .is_some_and(|a| a.iter().any(|f| f == "UP"))
+            && link["addr_info"]
+                .as_array()
+                .is_some_and(|a| a.iter().any(|addr| addr["local"] == local)),
+        "route_unavailable: expected an active WireGuard interface with the enrolled address"
+    );
+    Ok(())
+}
+
+#[cfg(target_os = "macos")]
+async fn check_route(g: &Gateway) -> Result<()> {
+    let route = inspect("/sbin/route", &["-n", "get", &g.address.ip().to_string()]).await?;
+    let dev = route
+        .lines()
+        .find_map(|s| s.trim().strip_prefix("interface:").map(str::trim))
+        .filter(|s| s.starts_with("utun") && s[4..].parse::<u32>().is_ok())
+        .ok_or_else(|| anyhow::anyhow!("route_unavailable: expected a tunnel route"))?;
+    let wg = ["/opt/homebrew/bin/wg", "/usr/local/bin/wg"]
+        .into_iter()
+        .find(|p| Path::new(p).is_file())
+        .ok_or_else(|| anyhow::anyhow!("route_unavailable: install wireguard-tools"))?;
+    let interfaces = inspect(wg, &["show", "interfaces"]).await?;
+    let status = inspect("/sbin/ifconfig", &[dev]).await?;
+    let local = g.local_ip.to_string();
+    ensure!(
+        interfaces.split_whitespace().any(|name| name == dev)
+            && status
+                .lines()
+                .next()
+                .is_some_and(|s| s.split(['<', ',', '>']).any(|v| v == "UP"))
+            && status
+                .lines()
+                .any(|line| line.split_whitespace().take(2).eq(["inet", local.as_str()])),
+        "route_unavailable: could not verify WireGuard interface and address"
+    );
+    Ok(())
 }
