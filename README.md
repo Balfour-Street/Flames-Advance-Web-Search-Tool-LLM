@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><strong>Local web research for LLMs and applications</strong><br>By <a href="https://github.com/Balfour-Street">Balfour Street</a> · Windows x64 · v0.3.3</p>
+<p align="center"><strong>Local web research for LLMs and applications</strong><br>By <a href="[https://github.com/Balfour-Street](https://balfourstreet.com/)">Balfour Street</a> · Windows x64 · v0.3.3</p>
 
 Ask a question, inspect the pages checked, and retrieve the exact passages behind the answer. Flames searches publishers directly over HTTPS, ranks evidence locally and remembers what it saw. Run it on a personal machine using the console, Python, MCP or a loopback REST service. The optional Ollama host adds cited answers.
 
