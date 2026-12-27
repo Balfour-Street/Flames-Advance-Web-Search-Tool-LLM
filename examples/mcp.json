@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "flames": {
+      "command": "flames-mcp",
+      "args": []
+    }
+  }
+}
