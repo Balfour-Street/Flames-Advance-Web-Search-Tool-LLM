@@ -53,6 +53,7 @@ pub async fn run() -> Result<()> {
         "\n  FLAMES   /   Local web research    {}\n",
         env!("CARGO_PKG_VERSION")
     );
+    println!("  Copyright © 2026 Balfour Street. All rights reserved.");
     println!(
         "  Type a question for source passages, or paste a public HTTPS address to preview it."
     );

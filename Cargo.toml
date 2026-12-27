@@ -1,6 +1,8 @@
 [package]
 name = "flames"
-version = "0.3.1"
+version = "0.3.2"
+authors = ["Balfour Street"]
+license-file = "LICENSE"
 description = "Local web research with dated evidence for LLM applications"
 repository = "https://github.com/Balfour-Street/Flames-Advance-Web-Search-Tool-LLM"
 publish = false

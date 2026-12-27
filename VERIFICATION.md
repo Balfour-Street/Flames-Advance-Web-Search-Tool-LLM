@@ -1,4 +1,12 @@
-# Verification · Flames 0.3.1
+# Verification · Flames 0.3.2
+
+Windows x64 · 27 December 2026
+
+The release engine SHA-256 is C614AE767650CD587A31929A33911017591FF4721898F634684925D2C110C711.
+
+The Balfour Street build passed all six Rust unit tests and the installed Python wheel tests for live and offline retrieval, page preview, citations and argument handling. The REST and MCP suite verified authentication, pagination, offline restart and source checks. Two live search batches checked 11 and four documents respectively. Tor exit verification and the separate index test passed using two public Python pages. WireGuard country selection still requires an enrolled exit for a live test.
+
+## Previous build · Flames 0.3.1
 
 Windows x64 · 27 December 2026
 

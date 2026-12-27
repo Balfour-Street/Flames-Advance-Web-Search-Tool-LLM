@@ -22,7 +22,8 @@ use uuid::Uuid;
 #[derive(Parser)]
 #[command(
     version,
-    about = "Flames • independent web research with local evidence"
+    about = "Flames • independent web research with local evidence",
+    after_help = "Copyright © 2026 Balfour Street. All rights reserved."
 )]
 struct Args {
     #[arg(

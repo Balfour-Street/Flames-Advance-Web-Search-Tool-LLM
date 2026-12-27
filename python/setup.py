@@ -4,7 +4,8 @@ from setuptools import setup
 here = Path(__file__).resolve().parent
 bundled = (here / "flames_search" / "flames.exe").is_file()
 setup(
-    name="flames-search", version="0.3.1", python_requires=">=3.10",
+    name="flames-search", version="0.3.2", python_requires=">=3.10",
+    author="Balfour Street", license="Proprietary - Copyright 2026 Balfour Street. All rights reserved.",
     description="Local Flames search client with dated passages and MCP stdio",
     url="https://github.com/Balfour-Street/Flames-Advance-Web-Search-Tool-LLM",
     packages=["flames_search"],
