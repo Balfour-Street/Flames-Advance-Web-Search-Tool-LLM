@@ -1,16 +1,65 @@
-Flames
-Copyright © 2026 Balfour Street. All rights reserved.
+Flames Personal Use License 1.0
+Copyright © 2026 Balfour Street. All rights reserved except as granted below.
 
-Balfour Street reserves its rights in the original Flames software,
-documentation, examples, research skill and logo.
+1. What this license covers
 
-No public license is granted to use, copy, modify, redistribute or
-sublicense these materials. For permission, contact Balfour Street.
-This notice does not limit rights provided by applicable law, applicable
-platform terms or a separate agreement with Balfour Street.
+This license covers Balfour Street's original Flames software, including
+source and executable code, libraries, integrations, examples, documentation
+and research skill (together, "Flames"). Balfour Street also grants these
+permissions for Flames versions 0.3.1 and 0.3.2, including copies distributed
+with a more restrictive copyright notice. No ownership is transferred.
 
-Third-party software, publisher content and third-party marks remain
-subject to their respective owners' rights and licenses. See the
-third-party notices included with the relevant distribution.
+2. Free personal use
 
+Balfour Street grants each individual a worldwide, nonexclusive, royalty-free,
+nontransferable license to download, install, run, study, copy and modify
+Flames solely for that individual's own private, noncommercial purposes.
+You may keep backups and integrate Flames into private tools that only you
+use, including personal research projects, private LLM agents and learning
+exercises. Keep this license and the applicable copyright and third-party
+notices with your copies.
+
+3. Uses outside this license
+
+Without separate written permission from Balfour Street, you may not do
+any of the following with Flames, in whole or in part, including modified
+versions and integrations.
+
+- Use Flames to earn money, generate revenue or obtain commercial benefit,
+  directly or indirectly. This includes paid work, consulting, client
+  projects, advertising, subscriptions and monetized research or content.
+- Use Flames for a business, employer, organization or other person's work,
+  even internally or without payment.
+- Make Flames or its functionality available to others, or use it to build,
+  power or operate a public product or service. This includes websites,
+  applications, APIs, hosted agents, bots and research platforms, even if
+  access is free, limited to invited users or provided through a backend.
+- Sell, rent, license, sublicense, redistribute or publish copies of Flames
+  or modified versions. You may share a link to the official repository.
+
+4. Ownership and other rights
+
+Balfour Street retains its rights in Flames and its branding. You may
+display the supplied logo as part of your permitted private use. No right
+is granted to use Balfour Street's branding for another product or to
+imply endorsement. Third-party components and publisher content remain
+subject to their own licenses and rights. This license does not claim
+ownership of your original research or code.
+
+Nothing here restricts rights that applicable law does not allow the
+parties to limit or rights granted independently under platform terms,
+including GitHub's right to let users view and fork a public repository
+through GitHub. A separate written agreement with Balfour Street governs
+any additional permissions it grants.
+
+5. Termination and warranty
+
+If you violate these terms, your permissions under this license end and
+you must stop using Flames unless Balfour Street reinstates them in writing.
+To the extent permitted by law, Flames is provided as is, without warranty
+of any kind. Balfour Street does not guarantee that retrieved information
+is accurate, complete or safe.
+
+Official project and permission inquiries
+https://github.com/Balfour-Street/Flames-Advance-Web-Search-Tool-LLM
 https://github.com/Balfour-Street

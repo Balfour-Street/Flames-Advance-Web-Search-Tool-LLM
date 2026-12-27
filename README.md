@@ -5,17 +5,19 @@
   </picture>
 </p>
 
-<p align="center"><strong>Local web research for LLMs and applications</strong><br>By <a href="https://github.com/Balfour-Street">Balfour Street</a> · Windows x64 · v0.3.2</p>
+<p align="center"><strong>Local web research for LLMs and applications</strong><br>By <a href="https://github.com/Balfour-Street">Balfour Street</a> · Windows x64 · v0.3.3</p>
 
 Ask a question, inspect the pages checked, and retrieve the exact passages behind the answer. Flames searches publishers directly over HTTPS, ranks evidence locally and remembers what it saw. Run it on a personal machine using the console, Python, MCP or a loopback REST service. The optional Ollama host adds cited answers.
 
-[Download v0.3.2](https://github.com/Balfour-Street/Flames-Advance-Web-Search-Tool-LLM/releases/tag/v0.3.2) · [JSON example](examples/search.json) · [Python example](examples/research.py) · [LLM skill](skills/flames-research/SKILL.md) · [Verification](VERIFICATION.md)
+[Download v0.3.3](https://github.com/Balfour-Street/Flames-Advance-Web-Search-Tool-LLM/releases/tag/v0.3.3) · [JSON example](examples/search.json) · [Python example](examples/research.py) · [LLM skill](skills/flames-research/SKILL.md) · [Verification](VERIFICATION.md)
+
+**Free for private, noncommercial personal use.** You may build your own private tools. Commercial use, monetization, and public products or services require separate written permission from Balfour Street, even if the service is free. [Read the license](LICENSE).
 
 ## Choose an entry point
 
 | Your goal | Start here | What you get |
 |---|---|---|
-| Search from a terminal | Extract **Flames-0.3.2-Windows-x64.zip** and run `flames.exe` | Interactive passages, URLs, dates and warnings |
+| Search from a terminal | Extract **Flames-0.3.3-Windows-x64.zip** and run `flames.exe` | Interactive passages, URLs, dates and warnings |
 | Add search to a Python app | Install the **Windows wheel** in the app's Python environment | A Python dictionary per request, no running service required |
 | Connect an MCP host | Run `flames.exe mcp` or install the wheel and run `flames-mcp` | Eight tools over stdio |
 | Connect other languages | Run `flames.exe serve` | Authenticated JSON over localhost |
@@ -28,14 +30,14 @@ The private repository requires GitHub access. Sign in and download **release as
 In the project's activated environment on Windows x64 with Python 3.10 or later, install the downloaded wheel. This works offline and needs no runtime packages.
 
 ```powershell
-python -m pip install .\flames_search-0.3.2-py3-none-win_amd64.whl
+python -m pip install .\flames_search-0.3.3-py3-none-win_amd64.whl
 ```
 
 With authenticated GitHub CLI access you can also fetch that file directly from the repository release.
 
 ```powershell
-gh release download v0.3.2 --repo Balfour-Street/Flames-Advance-Web-Search-Tool-LLM --pattern "flames_search-0.3.2-py3-none-win_amd64.whl"
-python -m pip install .\flames_search-0.3.2-py3-none-win_amd64.whl
+gh release download v0.3.3 --repo Balfour-Street/Flames-Advance-Web-Search-Tool-LLM --pattern "flames_search-0.3.3-py3-none-win_amd64.whl"
+python -m pip install .\flames_search-0.3.3-py3-none-win_amd64.whl
 ```
 
 ```python
@@ -65,7 +67,7 @@ python .\examples\research.py "Python release" --offline
 For a **source-only client** with your own engine, use Git credentials for this private repo and set the path to your compiled or extracted executable. The package built from Git omits the native binary.
 
 ```powershell
-python -m pip install "git+https://github.com/Balfour-Street/Flames-Advance-Web-Search-Tool-LLM.git@v0.3.2#subdirectory=python"
+python -m pip install "git+https://github.com/Balfour-Street/Flames-Advance-Web-Search-Tool-LLM.git@v0.3.3#subdirectory=python"
 $env:FLAMES_EXE = (Resolve-Path .\flames.exe).Path
 ```
 
@@ -379,7 +381,7 @@ python .\tests\acceptance.py
 
 To build the Windows wheel, use Python with `setuptools` and `wheel` installed. Run `python .\python\build_wheel.py` after the native build. The result appears in `python\dist`. Install the wheel into a clean environment and run `python .\tests\sdk_live.py`. Source installs use `python\pyproject.toml` and omit the executable. Keep `Third-party-notices.zip` in sync with Rust dependencies.
 
-The release includes `SHA256SUMS.txt` as a separate asset. To check a download, compare `(Get-FileHash .\Flames-0.3.2-Windows-x64.zip -Algorithm SHA256).Hash` with the corresponding entry. The executable is unsigned.
+The release includes `SHA256SUMS.txt` as a separate asset. To check a download, compare `(Get-FileHash .\Flames-0.3.3-Windows-x64.zip -Algorithm SHA256).Hash` with the corresponding entry. The executable is unsigned.
 
 The acceptance test needs Python 3.10 or newer and public internet access. It uses real Python and Debian sites and may fail if sites change or block access. The script prints its separate test data location. The executable itself runs without the test tooling. See [Test record](VERIFICATION.md) for what was exercised.
 
@@ -393,6 +395,14 @@ Relevance, freshness and regional availability vary. A check timestamp only show
 
 ## Copyright and permissions
 
-**Copyright © 2026 [Balfour Street](https://github.com/Balfour-Street). All rights reserved.**
+**Copyright © 2026 [Balfour Street](https://github.com/Balfour-Street).** The [Flames Personal Use License 1.0](LICENSE) allows individuals to download, run, study and modify Flames for free for their own private, noncommercial use.
 
-Flames is a Balfour Street project. These setup instructions are for authorized users. See [LICENSE](LICENSE) for terms covering the original software, documentation, examples, skill and logo. Third-party components retain their own licenses. See [Rust dependency notices](Third-party-notices.zip) and [Tor notices](TorRuntime/docs).
+| Example | Covered by this license? |
+|---|---|
+| Your personal offline archive, private research app or local LLM assistant that only you use | Yes |
+| Private modifications for study or a personal hobby | Yes |
+| Internal company use, paid research, client work or ad-supported content | No |
+| A public website, hosted bot, API or product, including a free one | No |
+| Selling or redistributing the program or a modified build | No |
+
+Uses outside this grant require separate written permission from Balfour Street. GitHub's platform permissions, including viewing and forking a public repository on GitHub, remain in effect. The complete license governs. Third-party components retain their own licenses. See [Rust dependency notices](Third-party-notices.zip) and [Tor notices](TorRuntime/docs).

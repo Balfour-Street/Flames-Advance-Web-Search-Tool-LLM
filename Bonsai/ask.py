@@ -272,7 +272,7 @@ Use the user's language. Cite each claim with the exact ref number in brackets, 
         self.say("Citation checks verify source identity, not whether each claim is true.")
 
 async def main():
-    print("Flames  /  Copyright © 2026 Balfour Street. All rights reserved.")
+    print("Flames  /  Copyright © 2026 Balfour Street. Free for private, noncommercial personal use only. See LICENSE.")
     parser=argparse.ArgumentParser()
     parser.add_argument("question",nargs="*")
     parser.add_argument("--deep",action="store_true")

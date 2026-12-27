@@ -1,4 +1,12 @@
-# Verification · Flames 0.3.2
+# Verification · Flames 0.3.3
+
+Windows x64 · 27 December 2026
+
+The release engine SHA-256 is 982F28958EB18A3F5A81C715545E3B3EACF7BBD1AF6F9115DBD81AD8DCE0EDD9.
+
+Six Rust tests passed. The personal-use wheel installed offline and passed live, offline, citation, preview and argument tests. Live publisher searches had partial coverage. REST authentication, MCP, evidence retrieval, pagination and offline restart passed. The wheel includes the Flames Personal Use License 1.0. The last live Tor test was on 0.3.2. Transport code is unchanged.
+
+## Previous build · Flames 0.3.2
 
 Windows x64 · 27 December 2026
 

@@ -23,7 +23,7 @@ use uuid::Uuid;
 #[command(
     version,
     about = "Flames • independent web research with local evidence",
-    after_help = "Copyright © 2026 Balfour Street. All rights reserved."
+    after_help = "Copyright © 2026 Balfour Street. Free for private, noncommercial personal use only. See LICENSE."
 )]
 struct Args {
     #[arg(
