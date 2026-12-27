@@ -1,7 +1,7 @@
-"""Validate a real protected Bonsai trace and the host's tool policy. No network required."""
+"""Validate a real protected local LLM trace and the host's tool policy. No network required."""
 from pathlib import Path
 import sys, json
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"Bonsai"))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"local_llm"))
 from ask import plan
 
 for name,args in [

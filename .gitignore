@@ -10,6 +10,7 @@
 dist/
 build/
 .venv/
+/local_llm/.venv-path
 .env
 .env.*
 .vscode/

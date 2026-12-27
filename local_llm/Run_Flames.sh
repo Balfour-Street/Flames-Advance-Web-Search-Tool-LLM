@@ -7,7 +7,7 @@ if [ -x "$envdir/bin/python" ]; then
 elif [ -z "${FLAMES_VENV:-}" ] && [ -n "${VIRTUAL_ENV:-}" ]; then
   python="$VIRTUAL_ENV/bin/python"
 else
-  echo "Create .venv and install Bonsai/requirements.txt, or set FLAMES_VENV." >&2
+  echo "Create .venv and install local_llm/requirements.txt, or set FLAMES_VENV." >&2
   exit 1
 fi
 exec "$python" -X utf8 -u "$base/ask.py" "$@"

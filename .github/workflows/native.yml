@@ -42,7 +42,7 @@ jobs:
           path: python/dist/*.whl
       - name: Test live publisher access and citation retrieval
         run: .venv/bin/python tests/sdk_live.py
-      - name: Verify the Unix Bonsai launcher and Python dependencies
+      - name: Verify the Unix local LLM launcher and Python dependencies
         run: |
-          .venv/bin/python -m pip install -r Bonsai/requirements.txt
-          ./Bonsai/Run_Bonsai.sh --help
+          .venv/bin/python -m pip install -r local_llm/requirements.txt
+          ./local_llm/Run_Flames.sh --help

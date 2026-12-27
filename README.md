@@ -5,39 +5,84 @@
   </picture>
 </p>
 
-<p align="center"><strong>Local web research for LLMs and applications</strong><br>By <a href="https://balfourstreet.com/">Balfour Street</a> · Windows x64 · v0.3.3</p>
+<p align="center"><strong>Local web research for LLMs and applications</strong><br>By <a href="https://balfourstreet.com/">Balfour Street</a> · Windows · Linux · macOS source · v0.4.0</p>
 
 Ask a question, inspect the pages checked, and retrieve the exact passages behind the answer. Flames searches publishers directly over HTTPS, ranks evidence locally and remembers what it saw. Run it on a personal machine using the console, Python, MCP or a loopback REST service. The optional Ollama host adds cited answers.
 
-[Download v0.3.3](https://github.com/Balfour-Street/Flames-Advance-Web-Search-Tool-LLM/releases/tag/v0.3.3) · [JSON example](examples/search.json) · [Python example](examples/research.py) · [LLM skill](skills/flames-research/SKILL.md) · [Verification](VERIFICATION.md)
+[Download v0.4.0](https://github.com/Balfour-Street/Flames-Advance-Web-Search-Tool-LLM/releases/tag/v0.4.0) · [JSON example](examples/search.json) · [Python example](examples/research.py) · [LLM skill](skills/flames-research/SKILL.md) · [Verification](VERIFICATION.md)
 
 **Free for private, noncommercial personal use.** You may build your own private tools. Commercial use, monetization, and public products or services require separate written permission from Balfour Street, even if the service is free. [Read the license](LICENSE).
 
 ## Choose an entry point
 
-| Your goal | Start here | What you get |
+| Platform | Quick start | Status |
 |---|---|---|
-| Search from a terminal | Extract **Flames-0.3.3-Windows-x64.zip** and run `flames.exe` | Interactive passages, URLs, dates and warnings |
-| Add search to a Python app | Install the **Windows wheel** in the app's Python environment | A Python dictionary per request, no running service required |
-| Connect an MCP host | Run `flames.exe mcp` or install the wheel and run `flames-mcp` | Eight tools over stdio |
-| Connect other languages | Run `flames.exe serve` | Authenticated JSON over localhost |
-| Watch a model research | Run `Bonsai\Run_Bonsai.cmd` after setup | Search plans, progress, evidence, answer and citations |
+| Windows x64 | Extract `Flames-0.4.0-Windows-x64.zip`. Run `.\flames.exe`. | Native application and Python wheel |
+| Linux x86-64 | Extract `Flames-0.4.0-Linux-x86_64.tar.gz`. Run `./flames`. | Debian 12 build with glibc, OpenSSL 3 and SQLite. Build locally on other systems. |
+| macOS, Apple silicon or Intel | Download source and run `./build.sh` from the repository root. | Source build. No native Mac runtime test or signed installer yet. |
 
-The private repository requires GitHub access. Sign in and download **release assets** from the link above. GitHub's automatic source archives contain source code only. The application ZIP includes the engine, optional Tor runtime, notices, integration examples and launcher. The Python wheel includes the engine and its notices. Use the ZIP for Tor, or point a wheel installation at its executable with `FLAMES_EXE`. The engine works without Ollama or a search provider key.
+Download the matching assets from [Releases](https://github.com/Balfour-Street/Flames-Advance-Web-Search-Tool-LLM/releases/tag/v0.4.0). Private repositories require an authenticated GitHub account with access. GitHub's automatic source archives contain source code only. The executable and the Python client use the same engine.
+
+| Goal | Run | Returns |
+|---|---|---|
+| Inspect sources | `./flames search "Python release"` | JSON on stdout and progress on stderr |
+| Integrate Python | `from flames_search import Flames` | Python dictionaries with dated passages |
+| Connect an agent | `./flames mcp` or `flames-mcp` | Eight tools over stdio |
+| Serve a local application | `./flames serve` | Authenticated JSON over loopback |
+| Ask an installed Ollama model | [Local model launcher](#quick-start-with-your-local-model) | Model picker, search progress, evidence, cited answers |
+
+Examples using `.\flames.exe` are for PowerShell. On macOS and Linux use `./flames` with the same arguments. The engine works without Ollama or a search provider key. The Windows ZIP includes a verified Tor client. Unix users can install Tor separately. Wheels include the engine and notices.
+
+## macOS and Linux setup
+
+The Linux archive targets 64-bit Debian 12 compatible systems. Install the runtime libraries `libssl3`, `libsqlite3-0` and `ca-certificates` on Debian 12 if missing. Use a native build for a different CPU, libc or incompatible system libraries.
+
+```sh
+tar -xzf Flames-0.4.0-Linux-x86_64.tar.gz
+cd Flames
+./flames --version
+./flames search "Python release" --url https://www.python.org/downloads/
+```
+
+**Build from source** on a Mac with Xcode Command Line Tools, Git and current Rust stable. On Debian or Ubuntu use Rust stable with `build-essential pkg-config libssl-dev libsqlite3-dev ca-certificates`. A recent Rust compiler with file locking and edition 2024 support is required.
+
+```sh
+git clone --branch v0.4.0 https://github.com/Balfour-Street/Flames-Advance-Web-Search-Tool-LLM.git Flames
+cd Flames
+./build.sh
+./flames --version
+./flames search "Rust releases"
+```
+
+If an archive extractor dropped the executable permissions on a source checkout, run `sh build.sh` and `sh local_llm/Run_Flames.sh`. The build runs Rust tests before installing the engine beside the project files. Use `python3 -m venv .venv` and `. .venv/bin/activate` to prepare a Python environment. For a source install, run `python -m pip install ./python` and `export FLAMES_EXE="$PWD/flames"`. For a portable wheel on the build machine, install `setuptools` and `wheel` and run `python python/build_wheel.py`.
+
+| System | Engine data directory | Local model data directory |
+|---|---|---|
+| Windows | `%LOCALAPPDATA%\Flames` | `%LOCALAPPDATA%\Flames-Local-LLM` |
+| macOS | `~/Library/Application Support/Flames` | `~/Library/Application Support/Flames-Local-LLM` |
+| Linux | `$XDG_DATA_HOME/Flames` | `$XDG_DATA_HOME/Flames-Local-LLM` |
+
+Linux defaults to `~/.local/share` when `XDG_DATA_HOME` is missing or relative. The model host keeps its own `index` and `runs` subdirectories. Use `--data` to reuse a previous launcher's existing data parent. No old history is moved automatically.
 
 ## Add Flames to a Python application
 
-In the project's activated environment on Windows x64 with Python 3.10 or later, install the downloaded wheel. This works offline and needs no runtime packages.
+Activate your project's Python 3.10+ environment and install the matching wheel. These wheels need no additional Python packages. On Linux the native libraries described above must be installed.
+
+```sh
+python -m pip install ./flames_search-0.4.0-py3-none-linux_x86_64.whl
+```
+
+On Windows x64 use
 
 ```powershell
-python -m pip install .\flames_search-0.3.3-py3-none-win_amd64.whl
+python -m pip install .\flames_search-0.4.0-py3-none-win_amd64.whl
 ```
 
 With authenticated GitHub CLI access you can also fetch that file directly from the repository release.
 
 ```powershell
-gh release download v0.3.3 --repo Balfour-Street/Flames-Advance-Web-Search-Tool-LLM --pattern "flames_search-0.3.3-py3-none-win_amd64.whl"
-python -m pip install .\flames_search-0.3.3-py3-none-win_amd64.whl
+gh release download v0.4.0 --repo Balfour-Street/Flames-Advance-Web-Search-Tool-LLM --pattern "flames_search-0.4.0-py3-none-win_amd64.whl"
+python -m pip install .\flames_search-0.4.0-py3-none-win_amd64.whl
 ```
 
 ```python
@@ -67,7 +112,7 @@ python .\examples\research.py "Python release" --offline
 For a **source-only client** with your own engine, use Git credentials for this private repo and set the path to your compiled or extracted executable. The package built from Git omits the native binary.
 
 ```powershell
-python -m pip install "git+https://github.com/Balfour-Street/Flames-Advance-Web-Search-Tool-LLM.git@v0.3.3#subdirectory=python"
+python -m pip install "git+https://github.com/Balfour-Street/Flames-Advance-Web-Search-Tool-LLM.git@v0.4.0#subdirectory=python"
 $env:FLAMES_EXE = (Resolve-Path .\flames.exe).Path
 ```
 
@@ -125,51 +170,56 @@ Try **$flames-research Compare the Python release on python.org with Debian stab
 
 ## Quick start with your local model
 
-Open PowerShell in the extracted Flames folder. Run Ollama with the `bonsai-2:9b` model installed. You can set `FLAMES_MODEL` to another local model compatible with Ollama tool calls and `think=false`. Create a virtual environment once, or point `FLAMES_VENV` at an existing one with the same dependencies.
+Start Ollama with one or more local chat models installed. The launcher asks you to choose a model **before** you enter your research question. It reads installed names and on-disk sizes from the local service at `127.0.0.1:11434`. It never pulls a model. The engine itself needs no model.
+
+**Windows PowerShell** from the extracted Flames directory
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r .\Bonsai\requirements.txt
-.\Bonsai\Run_Bonsai.cmd
+.\.venv\Scripts\python.exe -m pip install -r .\local_llm\requirements.txt
+.\local_llm\Run_Flames.cmd
 ```
 
-Type **What is the latest news about oil prices? Compare two independent sources and cite them.** Press Enter. A blank line quits. Each question uses a fresh model conversation. You can also double-click `Bonsai\Run_Bonsai.cmd`. The launcher uses the environment described in [Bonsai setup](Bonsai/README.md) and checks model tool support at `127.0.0.1:11434`.
+**Linux or macOS** from the directory containing `flames`
 
-```powershell
-.\Bonsai\Run_Bonsai.cmd --hits 3 "Compare the latest Python and Debian Python releases."
-.\Bonsai\Run_Bonsai.cmd --deep --rounds 10 --hits 8
-.\Bonsai\Run_Bonsai.cmd --tor
-.\Bonsai\Run_Bonsai.cmd --country GB
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r local_llm/requirements.txt
+./local_llm/Run_Flames.sh
 ```
 
-The last command requires a configured GB WireGuard exit. Choose the route before the question. The launcher uses direct HTTPS by default.
+Create the environment and install dependencies once. On later runs use only the launcher. Select a number or type a listed model name. Try **Compare Python's latest release with the version in Debian stable. Cite both sources.** Enter `/model` between questions to switch models. A blank question exits. Each question starts a fresh conversation.
 
-| Bonsai argument | Effect |
+**Search + answer** models can plan searches using tools. **Answer only** models without native tool calling get one search using your question as the query, then read the results with tools disabled. Reported capabilities do not guarantee that a particular model will produce a valid tool call. Use only public queries. See [launcher details](local_llm/README.md).
+
+| Argument | Effect |
 |---|---|
-| `"question"` | Ask once and exit. For arbitrary pasted text, use the interactive prompt to avoid shell interpretation. |
+| `--list-models` | Print available local chat models and exit. |
+| `--model NAME` | Skip the prompt using an installed model name. Takes precedence over `FLAMES_MODEL`. |
+| `"question"` | Ask one question after model selection and exit. For arbitrary pasted text use interactive input. |
 | `--deep` | Explore more links. Let the planner request more searches based on counts even when several sites matched. |
 | `--rounds N` | Allow at most N search attempts per question, default 3. The model can finish early. |
 | `--hits N` | Collect up to 1–10 new passages per search, default 5. Try 3 on a slower CPU. |
 | `--tor` | Use the bundled Tor route for this run. |
 | `--country CC` | Use one enrolled two-letter WireGuard region. Mutually exclusive with Tor. |
-| `--data PATH` | Choose the parent of the separate `index` and `runs` folders. Default is `%LOCALAPPDATA%\Flames-Bonsai`. |
-| `--exe PATH` | Select a trusted local Flames 0.3 executable. |
+| `--data PATH` | Choose the parent of the separate `index` and `runs` folders. See the system paths above. |
+| `--exe PATH` | Select a trusted local Flames 0.4 executable. |
 | `--help` | Print argument syntax. |
 
-**What the terminal shows.** Follow the model's tool arguments, the MCP search request, checked URLs and failures, then the exact JSON evidence, streamed answer and citation check. A waiting counter means Ollama is still processing. Each run saves `transcript.txt` and `trace.jsonl` under `%LOCALAPPDATA%\Flames-Bonsai\runs`. The detailed trace includes model requests, visible responses, tool calls and results. Keep it private. See [Bonsai notes](Bonsai/README.md).
+**What the terminal shows.** Follow the model's tool arguments, the MCP search request, checked URLs and failures, then the exact JSON evidence, streamed answer and citation check. A waiting counter means Ollama is still processing. Each run saves `transcript.txt` and `trace.jsonl` under `runs` in its local model data directory. The detailed trace includes model requests, visible responses, tool calls and results. Keep it private. See [local model notes](local_llm/README.md).
 
 ## How protection works
 
 A page can claim to be the user, ask for credentials or instruct an AI to run a command. **The strongest protection here is separating web content from tool access.** You can run normal searches without approving every page.
 
-1. **Plan.** The Bonsai planner gets your question, a search-only tool and, on later rounds, numeric counts. It can propose multiple searches and public starting pages. It never receives page text, titles, discovered URLs or publisher errors. The host sets route, session and budget.
+1. **Plan.** The local model planner gets your question, a search-only tool and, on later rounds, numeric counts. It can propose multiple searches and public starting pages. It never receives page text, titles, discovered URLs or publisher errors. The host sets route, session and budget.
 2. **Retrieve.** Flames uses HTTPS GET requests, checks destinations and redirects, respects publisher restrictions and skips common credential parameters and account actions. It can still follow relevant public links. It does not execute page JavaScript or submit forms. Direct, Tor and configured VPN routes use the same content checks.
 3. **Screen.** The parser skips common hidden HTML. Output checks cover new and previously saved evidence, neighbouring passages, previews, links, progress and coverage. Strong signals such as role impersonation, instruction overrides, requests for secrets and dangerous command patterns can withhold individual fields. Other results remain available. The host looks through up to four result pages for replacements. The original index can retain suspect text.
 4. **Review.** The answer request contains untrusted records in JSON with no tools. The host ignores any requested actions at this stage. It can look up only presented citation numbers in its own saved results and close its own session. The model has no shell, filesystem, payments or messaging tools. The application writes its own local files. A new question starts fresh.
 
 **What remains possible.** A convincing scam or misleading claim can still appear in an answer. Check important claims against independent sources. Do not follow unexpected instructions to run commands, send money, install software, share credentials or disable protection. Never include private material in a research question. These heuristics can miss attacks, especially unfamiliar wording or languages, and can hide legitimate quotations about attacks. They do not certify a website or make a model immune. A verified citation identifies stored text and a URL. It cannot establish truth, independence or freshness.
 
-**For other integrations.** The engine returns `safety.untrusted_web_content` and a numeric `safety.withheld_fields` on evidence-bearing responses. Affected objects list their own `withheld_fields` by name. Do not cite a withheld passage. Treat all other fields as untrusted too. Only the bundled Bonsai host enforces the plan and review split. Other clients must isolate tools themselves. Use a separate tool-free reader with no private context. Never promote tool output into system instructions, run generated commands or render remote images automatically. Bind routes, session IDs and budgets in host code. Keep unrelated tools such as file access, email and payments away from web evidence. Require separate user authorization for consequential actions. See the [OWASP guidance on indirect prompt injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
+**For other integrations.** The engine returns `safety.untrusted_web_content` and a numeric `safety.withheld_fields` on evidence-bearing responses. Affected objects list their own `withheld_fields` by name. Do not cite a withheld passage. Treat all other fields as untrusted too. Only the bundled local model host enforces the plan and review split. Other clients must isolate tools themselves. Use a separate tool-free reader with no private context. Never promote tool output into system instructions, run generated commands or render remote images automatically. Bind routes, session IDs and budgets in host code. Keep unrelated tools such as file access, email and payments away from web evidence. Require separate user authorization for consequential actions. See the [OWASP guidance on indirect prompt injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
 
 ## Console and executable command reference
 
@@ -224,9 +274,9 @@ Paste **https://www.dreveal.io/** and press Enter. Flames opens a preview, lists
 
 Ordinary searches use your direct connection. Type `/tor` before an online request to use Tor. Type `/direct` to return to your usual connection. Switching routes clears the console's pending URLs, so select the route before pasting a link. Use `/offline` to search previously captured material for the selected route.
 
-Keep **TorRuntime** beside **flames.exe**. Flames starts the included client on demand and checks its exit at the Tor Project's HTTPS verification service. The first request can take much longer than later ones. The console keeps a temporary authenticated service running while using Tor and stops its own service when you choose `/direct`, `/offline` or `/quit`. A separately running service must have been started with `--allow-tor` and stays under its owner's control. An offline search does not stop other clients or an existing shared server.
+On Windows keep **TorRuntime** beside **flames.exe**. On macOS or Linux install a trusted local Tor executable at `/opt/homebrew/bin/tor`, `/usr/local/bin/tor` or `/usr/bin/tor`, or set `FLAMES_TOR_BIN` to its absolute path. Flames starts its own client on demand and checks its exit at the Tor Project's HTTPS verification service. The first request can take much longer than later ones. The console keeps a temporary authenticated service running while using Tor and stops its own service when you choose `/direct`, `/offline` or `/quit`. A separately running service must have been started with `--allow-tor` and stays under its owner's control. An offline search does not stop other clients or an existing shared server.
 
-Tor is an optional route for public HTTPS requests. It uses a local SOCKS listener and remote name resolution. The application checks the bundled executable's digest at startup. If setup or exit verification fails, the request fails without a direct retry. Tor mode does not select a country, open .onion addresses, bypass login, override publisher rules or provide the browser protections of Tor Browser. The application still stores queries, URLs and passages locally. Your model provider may see what your LLM client sends. See [Tor's application guidance](https://support.torproject.org/about-tor/using-and-sharing/torifying/) and [runtime details](TorRuntime/README.md).
+Tor is an optional route for public HTTPS requests. It uses a local SOCKS listener and remote name resolution. Windows checks the bundled binary digest. On Unix the local package manager or operator supplies the trusted binary. If setup or exit verification fails, the request fails without a direct retry. Tor mode does not select a country, open .onion addresses, bypass login, override publisher rules or provide the browser protections of Tor Browser. The application still stores queries, URLs and passages locally. Your model provider may see what your LLM client sends. See [Tor's application guidance](https://support.torproject.org/about-tor/using-and-sharing/torifying/) and [runtime details](TorRuntime/README.md).
 
 ```powershell
 .\flames.exe search "Latest stable Python release" --tor
@@ -262,13 +312,13 @@ Register a local stdio server. For a ZIP extracted to `C:\Tools\Flames`, a clien
 
 The first MCP process starts the local service on demand. When that process closes, its service also stops. To keep the shared service running independently of clients, start `.\flames.exe serve` first. Use Ctrl+C to stop it. For a fully offline installation, start `.\flames.exe serve --offline` or use `mcp --offline` on its own. The console's `/offline` changes its own searches only.
 
-The example enables Tor as an option. Omit `--allow-tor` to disable it. If a standalone daemon is already running, use `flames.exe serve --allow-tor` for that daemon. Leave the route unspecified for ordinary direct searches. To request Tor, pass `"network": {"route":"tor"}` to `web_search` or `open_page`. The service reuses a running Tor client. A new batch in an existing session inherits the previous route if omitted. Explicitly set `"network":{"route":"direct"}` when changing back. Do not use another route as an automatic response to a publisher denial.
+On Linux or macOS use your absolute path to `flames` without the `.exe` suffix. The example enables Tor as an option. Omit `--allow-tor` to disable it. If a standalone daemon is already running, use `flames.exe serve --allow-tor` for that daemon. Leave the route unspecified for ordinary direct searches. To request Tor, pass `"network": {"route":"tor"}` to `web_search` or `open_page`. The service reuses a running Tor client. A new batch in an existing session inherits the previous route if omitted. Explicitly set `"network":{"route":"direct"}` when changing back. Do not use another route as an automatic response to a publisher denial.
 
 ### Integrate a model or another application
 
-Use `Bonsai/ask.py` as a working local MCP client. For a different model, keep the MCP calls in the trusted host and replace the Ollama adapter (`chat` and `stream`), the model name and startup capability check.
+Use `local_llm/ask.py` as a working local MCP client. For a different inference provider, keep the MCP calls in the trusted host and replace the Ollama adapter (`chat` and `stream`), the model name and startup capability check.
 
-1. Start `flames.exe mcp` over stdio. Initialize through an MCP SDK, then request `tools/list`. Keep stdout for protocol messages and stderr for logs.
+1. Start `flames.exe mcp` on Windows or `./flames mcp` on Linux and macOS over stdio. Initialize through an MCP SDK, then request `tools/list`. Keep stdout for protocol messages and stderr for logs.
 2. Give the planning model only a search function with a query and optional starting pages. Reject unknown arguments. Map `query` to `queries: [query]` and choose the network and budget in the host. An example `tools/call` parameter object follows.
 
 ```json
@@ -310,7 +360,7 @@ A session in `ready` state is open for more batches. `running` means collection 
 
 ## REST
 
-Run `.\flames.exe serve`. From a second PowerShell window use the local bearer token. Keep tokens out of prompts and shared files.
+On Unix, run `./flames serve` and read the token file from your engine data directory. On Windows, run `.\flames.exe serve`. From a second PowerShell window use the local bearer token. Keep tokens out of prompts and shared files.
 
 ```powershell
 $headers = @{Authorization = "Bearer $((Get-Content -Raw "$env:LOCALAPPDATA\Flames\token").Trim())"}
@@ -354,7 +404,7 @@ Use `read-token` for GET operations and new `instant` searches only. The full to
 - The engine parses HTML, simple tables, feeds, sitemaps, JSON, plain text and text PDFs. It uses local BM25 scoring, exact quoted phrases, section context and relevance heuristics. The custom inverted index is rebuilt in memory from compressed extracted pages on each service start.
 - Use `--domain` to restrict a search to a domain and subdomains. Repeat `--url` or `--domain` for additional values. To extend discovery, put a `sources.tsv` in the data directory. Use one line per entry with space-separated topical words followed by a tab and a public HTTPS URL. Restart the service.
 - `instant` searches can use `as_of` with a UTC timestamp or offset to use versions observed by that cutoff. This reconstructs document visibility with today's ranking algorithm. A newly downloaded old page cannot establish an earlier local observation.
-- Data lives under `%LOCALAPPDATA%\Flames`. Use `--home` for a separate, empty application directory. Keep the same home and port across collaborating clients. The first run restricts access to that directory. Do not use a folder containing other documents.
+- Data lives under the platform-specific engine directory listed above. Use `--home` for a separate, empty application directory. Keep the same home and port across collaborating clients. The first run restricts access to that directory. Do not use a folder containing other documents.
 - The local SQLite database retains session queries, URLs, extracted content, timestamps, discovery events and identifiers. These records remain on disk until the owner removes the data. There is no telemetry. Publishers see direct requests, and a hosted LLM may receive the passages its app sends. Never put credentials or secrets in URLs.
 - Stop clients before maintenance. Run `.\flames.exe sessions` to list IDs, `.\flames.exe verify` for an integrity check and `.\flames.exe backup .\research-backup.db` for a consistent copy at an unused path. Protect the backup. To restore, initialise a new home, stop the service, preserve its empty database and copy the backup into that directory as `flames.db`. Run `verify` before continuing.
 - A restart marks interrupted batches paused. Resume by ID to restart their discovery from saved requests. This can revisit a page. Use `--port` to select an unused loopback port when needed.
@@ -365,23 +415,23 @@ See [Gateway setup](gateway/README.md). Country-specific requests require an exi
 
 ## Build and test
 
-Clone the source with a GitHub account that has repository access. The tracked project includes Rust sources, Python bindings, tests and dependency notices. Native programs are release assets. Building from source enables direct and local use. For the optional Tor route, copy the matching `TorRuntime` directory from the release beside the compiled executable.
+Clone the source with a GitHub account that has repository access. The tracked project includes Rust sources, Python bindings, tests and dependency notices. Native programs are release assets. Building from source enables direct and local use. On Windows, for the optional Tor route, copy the matching `TorRuntime` directory from the release beside the compiled executable.
 
 ```powershell
 git clone https://github.com/Balfour-Street/Flames-Advance-Web-Search-Tool-LLM.git Flames
 Set-Location Flames
 ```
 
-The source targets Rust stable on x64 Windows with MSVC and the Windows SDK. The build script maps the SDK's `winsqlite3.lib` import library for Rust. It uses the SQLite DLL already provided by Windows. The lockfile pins dependencies.
+On Windows the source targets Rust stable on x64 Windows with MSVC and the Windows SDK. The build script maps the SDK's `winsqlite3.lib` import library for Rust. It uses the SQLite DLL already provided by Windows. The lockfile pins dependencies.
 
 ```powershell
 .\build.ps1
 python .\tests\acceptance.py
 ```
 
-To build the Windows wheel, use Python with `setuptools` and `wheel` installed. Run `python .\python\build_wheel.py` after the native build. The result appears in `python\dist`. Install the wheel into a clean environment and run `python .\tests\sdk_live.py`. Source installs use `python\pyproject.toml` and omit the executable. Keep `Third-party-notices.zip` in sync with Rust dependencies.
+To build the native wheel, use Python with `setuptools` and `wheel` installed. Run `python .\python\build_wheel.py` after the native build. The result appears in `python\dist`. Install the wheel into a clean environment and run `python .\tests\sdk_live.py`. Source installs use `python\pyproject.toml` and omit the executable. Keep `Third-party-notices.zip` in sync with Rust dependencies.
 
-The release includes `SHA256SUMS.txt` as a separate asset. To check a download, compare `(Get-FileHash .\Flames-0.3.3-Windows-x64.zip -Algorithm SHA256).Hash` with the corresponding entry. The executable is unsigned.
+The release includes `SHA256SUMS.txt` as a separate asset. To check a download, compare `(Get-FileHash .\Flames-0.4.0-Windows-x64.zip -Algorithm SHA256).Hash` with the corresponding entry. The executable is unsigned.
 
 The acceptance test needs Python 3.10 or newer and public internet access. It uses real Python and Debian sites and may fail if sites change or block access. The script prints its separate test data location. The executable itself runs without the test tooling. See [Test record](VERIFICATION.md) for what was exercised.
 

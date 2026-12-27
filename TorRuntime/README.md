@@ -1,5 +1,11 @@
 # Optional Tor client
 
+## Linux and macOS
+
+Install Tor through a trusted system package manager. Flames looks for `/usr/bin/tor`, `/opt/homebrew/bin/tor` or `/usr/local/bin/tor`. Set `FLAMES_TOR_BIN` to an absolute executable path to override this. The binary must not be world-writable. Flames launches its own client with a separate data folder, verifies the exit and does not fall back to direct access. Unix builds rely on the installed package rather than the Windows checksum.
+
+## Windows x64
+
 Flames uses the Tor Project's unmodified x64 Windows client from [Tor Expert Bundle 16.0.4](https://dist.torproject.org/torbrowser/16.0.4/tor-expert-bundle-windows-x86_64-16.0.4.tar.gz), released with Tor 0.4.9.18. No Tor Browser installation is needed. This directory contains the standalone program and upstream notices in `docs`. The client starts on request only. Remove this directory to disable the bundled runtime.
 
 The [detached archive signature](https://dist.torproject.org/torbrowser/16.0.4/tor-expert-bundle-windows-x86_64-16.0.4.tar.gz.asc) was verified with GnuPG using the Tor Browser Developers primary key fingerprint `EF6E286DDA85EA2A4BA7DE684E2C6E8793298290`. See the [official signature instructions](https://support.torproject.org/tor-browser/getting-started/verifying-tor-browser/).

@@ -5,7 +5,7 @@ description: Research public sources through a configured Flames MCP server, ver
 
 # Research with Flames
 
-Use the configured Flames MCP tools. If unavailable, tell the host to register `flames-mcp` or `flames.exe mcp`. Loading this skill alone does not start a server.
+Use the configured Flames MCP tools. If unavailable, tell the host to register `flames-mcp`, `flames.exe mcp` on Windows or `./flames mcp` on Linux and macOS. Loading this skill alone does not start a server.
 
 ## Plan the searches
 
